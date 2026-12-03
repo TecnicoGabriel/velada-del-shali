@@ -1,5 +1,205 @@
+const FIREBASE_DB_URL = "https://velada-del-shali-default-rtdb.firebaseio.com";
+
 let seleccionesApuesta = {};
-let votosCartelera = JSON.parse(localStorage.getItem("velada_shali_votos_v2")) || {};
+let preseleccionVoto = {};
+
+function obtenerDeviceId() {
+    let id = localStorage.getItem("velada_shali_device_id");
+    if (!id) {
+        id = "usr_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 8);
+        localStorage.setItem("velada_shali_device_id", id);
+    }
+    return id;
+}
+
+// Carga y cuenta todos los votos reales desde Firebase sin caché
+async function cargarVotosReales() {
+    const deviceId = obtenerDeviceId();
+    try {
+        const res = await fetch(`${FIREBASE_DB_URL}/votos.json?t=${Date.now()}`, {
+            cache: "no-store"
+        });
+        if (!res.ok) throw new Error("Error HTTP " + res.status);
+        const dataNube = await res.json();
+
+        PELEAS_DATA.forEach(pelea => {
+            const registrosPelea = (dataNube && dataNube[pelea.id]) || {};
+            let p1 = 0;
+            let p2 = 0;
+            let miVotoConfirmado = null;
+
+            Object.entries(registrosPelea).forEach(([uid, eleccion]) => {
+                if (eleccion === "p1") p1++;
+                if (eleccion === "p2") p2++;
+                if (uid === deviceId) miVotoConfirmado = eleccion;
+            });
+
+            votosCartelera[pelea.id] = { p1, p2, miVoto: miVotoConfirmado };
+        });
+        renderizarPeleasConVotacion();
+    } catch (e) {
+        console.warn("No se pudo conectar a Firebase (revisa las Reglas .read/.write):", e);
+    }
+}
+
+function renderizarPeleasConVotacion() {
+    const cont = document.getElementById("lista-peleas");
+    if (!cont) return;
+
+    cont.innerHTML = PELEAS_DATA.map((pelea, idx) => {
+        const votoData = votosCartelera[pelea.id] || { p1: 0, p2: 0, miVoto: null };
+        const total = votoData.p1 + votoData.p2;
+        const pct1 = total === 0 ? 50 : Math.round((votoData.p1 / total) * 100);
+        const pct2 = total === 0 ? 50 : 100 - pct1;
+
+        const elegidoTemp = preseleccionVoto[pelea.id] || null;
+        const activoP1 = votoData.miVoto === "p1" || elegidoTemp === "p1";
+        const activoP2 = votoData.miVoto === "p2" || elegidoTemp === "p2";
+
+        let accionHtml = "";
+        if (votoData.miVoto) {
+            const nombreVotado = votoData.miVoto === "p1" ? pelea.peleador1.nombre : pelea.peleador2.nombre;
+            accionHtml = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.65rem; flex-wrap:wrap;">
+                    <span style="font-size:0.74rem; color:#4ade80; font-weight:800;">✔ Voto registrado por ${nombreVotado}</span>
+                    <button type="button" onclick="quitarVotoReal('${pelea.id}')" style="background:rgba(225,29,72,0.18); border:1px solid var(--red); color:#fda4af; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:800; cursor:pointer;">
+                        🗑️ Quitar / Cambiar voto
+                    </button>
+                </div>
+            `;
+        } else if (elegidoTemp) {
+            const nombreTemp = elegidoTemp === "p1" ? pelea.peleador1.nombre : pelea.peleador2.nombre;
+            accionHtml = `
+                <div style="display:flex; gap:0.5rem; margin-top:0.65rem;">
+                    <button type="button" onclick="enviarVotoReal('${pelea.id}')" class="btn-primary" style="flex:1; padding:0.55rem; font-size:0.76rem;">
+                        📩 ENVIAR VOTO POR ${nombreTemp}
+                    </button>
+                    <button type="button" onclick="cancelarPreseleccion('${pelea.id}')" class="btn-secondary" style="padding:0.55rem 0.8rem; font-size:0.74rem;">
+                        ✕
+                    </button>
+                </div>
+            `;
+        }
+
+        return `
+            <article class="fight-card ${pelea.esEstelar ? "estelar-card" : ""}">
+                ${pelea.esEstelar ? `<div class="estelar-ribbon">👑 FUNCIÓN ESTELAR DE LA NOCHE • CINTURÓN DORADO SHALI</div>` : ""}
+                <div class="fight-top">
+                    <span>${pelea.orden}</span>
+                    <span>${pelea.categoria}</span>
+                </div>
+                <div class="fighters-grid">
+                    <div class="fighter-box">
+                        ${renderizarAvatarHTML(pelea.peleador1)}
+                        <h3>${pelea.peleador1.nombre}</h3>
+                        <p class="apodo">"${pelea.peleador1.apodo}"</p>
+                        <p class="meta-info">${pelea.peleador1.sede} • Récord: ${pelea.peleador1.ficha.record}</p>
+                        <button class="btn-ficha" onclick="abrirFichaTecnica(${idx}, 1)">📋 VER FICHA TÉCNICA</button>
+                    </div>
+                    <div class="vs-emblem">VS</div>
+                    <div class="fighter-box">
+                        ${renderizarAvatarHTML(pelea.peleador2)}
+                        <h3>${pelea.peleador2.nombre}</h3>
+                        <p class="apodo">"${pelea.peleador2.apodo}"</p>
+                        <p class="meta-info">${pelea.peleador2.sede} • Récord: ${pelea.peleador2.ficha.record}</p>
+                        <button class="btn-ficha" onclick="abrirFichaTecnica(${idx}, 2)">📋 VER FICHA TÉCNICA</button>
+                    </div>
+                </div>
+
+                <div class="vote-box-fight">
+                    <div class="vote-box-title">🗳️ VOTA POR EL TUYO • ${total} VOTOS REALES</div>
+                    <div class="vote-btns-row">
+                        <button type="button" class="btn-vota-tuyo ${activoP1 ? "voted" : ""}" onclick="seleccionarOpcionVoto('${pelea.id}', 'p1')">
+                            🔥 ${pelea.peleador1.nombre} • ${votoData.p1} (${pct1}%)
+                        </button>
+                        <button type="button" class="btn-vota-tuyo ${activoP2 ? "voted" : ""}" onclick="seleccionarOpcionVoto('${pelea.id}', 'p2')">
+                            ⚡ ${pelea.peleador2.nombre} • ${votoData.p2} (${pct2}%)
+                        </button>
+                    </div>
+                    <div class="vote-progress-bar">
+                        <div class="vote-fill-1" style="width:${pct1}%"></div>
+                        <div class="vote-fill-2" style="width:${pct2}%"></div>
+                    </div>
+                    ${accionHtml}
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+function seleccionarOpcionVoto(peleaId, lado) {
+    const votoData = votosCartelera[peleaId];
+    // Si ya envió voto confirmado y toca el mismo botón, se lo quita
+    if (votoData && votoData.miVoto === lado) {
+        quitarVotoReal(peleaId);
+        return;
+    }
+    // Si ya tenía voto confirmado en el otro peleador, primero lo limpia para cambiar
+    if (votoData && votoData.miVoto && votoData.miVoto !== lado) {
+        quitarVotoReal(peleaId, lado);
+        return;
+    }
+    // Si aún no envía: alterna selección (tocar de nuevo desmarca)
+    if (preseleccionVoto[peleaId] === lado) {
+        delete preseleccionVoto[peleaId];
+    } else {
+        preseleccionVoto[peleaId] = lado;
+    }
+    renderizarPeleasConVotacion();
+}
+
+function cancelarPreseleccion(peleaId) {
+    delete preseleccionVoto[peleaId];
+    renderizarPeleasConVotacion();
+}
+
+async function enviarVotoReal(peleaId) {
+    const lado = preseleccionVoto[peleaId];
+    if (!lado) return;
+    const deviceId = obtenerDeviceId();
+
+    delete preseleccionVoto[peleaId];
+    if (!votosCartelera[peleaId]) votosCartelera[peleaId] = { p1: 0, p2: 0, miVoto: null };
+    votosCartelera[peleaId][lado]++;
+    votosCartelera[peleaId].miVoto = lado;
+    renderizarPeleasConVotacion();
+
+    try {
+        await fetch(`${FIREBASE_DB_URL}/votos/${peleaId}/${deviceId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(lado)
+        });
+        await cargarVotosReales();
+    } catch (e) {
+        alert("No se pudo enviar el voto. Verifica tu conexión o las reglas de Firebase.");
+    }
+}
+
+async function quitarVotoReal(peleaId, nuevoLadoOpcional = null) {
+    const deviceId = obtenerDeviceId();
+    const votoData = votosCartelera[peleaId];
+
+    if (votoData && votoData.miVoto) {
+        const anterior = votoData.miVoto;
+        if (votoData[anterior] > 0) votoData[anterior]--;
+        votoData.miVoto = null;
+    }
+    if (nuevoLadoOpcional) {
+        preseleccionVoto[peleaId] = nuevoLadoOpcional;
+    }
+    renderizarPeleasConVotacion();
+
+    try {
+        await fetch(`${FIREBASE_DB_URL}/votos/${peleaId}/${deviceId}.json`, {
+            method: "DELETE"
+        });
+        await cargarVotosReales();
+    } catch (e) {
+        console.error("Error al eliminar voto:", e);
+    }
+}
+let votosCartelera = {};
 let entradaActual = { tipo: "ENTRADA GENERAL", precio: 10 };
 let audioCtx = null;
 let musicaActiva = false;
@@ -19,6 +219,8 @@ document.addEventListener("DOMContentLoaded", () => {
         renderizarPatrocinadores();
     } else if (pagina === "peleas") {
         renderizarPeleasConVotacion();
+        cargarVotosReales();
+        setInterval(cargarVotosReales, 8000);
         inicializarComparadorPeleas();
     } else if (pagina === "previa") {
         renderizarPaginaPrevia();
@@ -29,62 +231,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-function renderizarPaginaPrevia() {
-    const estelarBox = document.getElementById("previa-estelar-destacada");
-    const gridCont = document.getElementById("contenedor-previa");
-    const estelarIdx = PELEAS_DATA.findIndex(p => p.esEstelar);
-    const estelar = estelarIdx !== -1 ? PELEAS_DATA[estelarIdx] : PELEAS_DATA[0];
-
-    if (estelarBox) {
-        estelarBox.innerHTML = `
-            <article class="fight-card estelar-card">
-                <div class="estelar-ribbon">👑 CAREO ESTELAR DE LA NOCHE • TENSIÓN AL MÁXIMO</div>
-                <div class="fighters-grid">
-                    <div class="fighter-box">
-                        ${renderizarAvatarHTML(estelar.peleador1)}
-                        <h3>${estelar.peleador1.nombre}</h3>
-                        <p class="apodo">"${estelar.peleador1.apodo}"</p>
-                        <p style="font-style:italic; color:#e2e8f0; font-size:0.86rem; margin:0.7rem 0;">“${estelar.peleador1.previaQuote}”</p>
-                        <button class="btn-ficha" onclick="abrirFichaTecnica(${estelarIdx === -1 ? 0 : estelarIdx}, 1)">📋 VER FICHA</button>
-                    </div>
-                    <div class="vs-emblem">VS</div>
-                    <div class="fighter-box">
-                        ${renderizarAvatarHTML(estelar.peleador2)}
-                        <h3>${estelar.peleador2.nombre}</h3>
-                        <p class="apodo">"${estelar.peleador2.apodo}"</p>
-                        <p style="font-style:italic; color:#e2e8f0; font-size:0.86rem; margin:0.7rem 0;">“${estelar.peleador2.previaQuote}”</p>
-                        <button class="btn-ficha" onclick="abrirFichaTecnica(${estelarIdx === -1 ? 0 : estelarIdx}, 2)">📋 VER FICHA</button>
-                    </div>
-                </div>
-            </article>
-        `;
-    }
-
-    if (gridCont) {
-        gridCont.innerHTML = PELEAS_DATA.map((pelea, idx) => `
-            <div class="previa-card ${pelea.esEstelar ? "estelar-previa" : ""}">
-                <div class="previa-header">🎙️ ${pelea.orden}</div>
-                <div class="previa-quote-item">
-                    ${renderizarMiniAvatar(pelea.peleador1)}
-                    <div style="flex:1;">
-                        <strong>${pelea.peleador1.nombre}</strong>
-                        <p>“${pelea.peleador1.previaQuote}”</p>
-                        <button class="btn-ficha" style="margin-top:0.5rem; padding:0.3rem 0.7rem; font-size:0.7rem;" onclick="abrirFichaTecnica(${idx}, 1)">Ver Ficha</button>
-                    </div>
-                </div>
-                <div class="previa-quote-item rival">
-                    ${renderizarMiniAvatar(pelea.peleador2)}
-                    <div style="flex:1;">
-                        <strong>${pelea.peleador2.nombre}</strong>
-                        <p>“${pelea.peleador2.previaQuote}”</p>
-                        <button class="btn-ficha" style="margin-top:0.5rem; padding:0.3rem 0.7rem; font-size:0.7rem;" onclick="abrirFichaTecnica(${idx}, 2)">Ver Ficha</button>
-                    </div>
-                </div>
-            </div>
-        `).join("");
-    }
-}
-
+/* =========================================================
+   1. MENÚ MÓVIL CON BACKDROP
+   ========================================================= */
 function configurarMenuMovil() {
     const btn = document.getElementById("menu-toggle");
     const nav = document.getElementById("nav-links");
@@ -106,7 +255,7 @@ function configurarMenuMovil() {
 }
 
 /* =========================================================
-   1. INTRO ÚNICA POR SESIÓN
+   2. INTRO ÚNICA POR SESIÓN
    ========================================================= */
 function gestionarIntroUnica() {
     const overlay = document.getElementById("intro-overlay");
@@ -140,7 +289,7 @@ function cerrarIntro() {
 }
 
 /* =========================================================
-   2. AUDIO DE ARENA Y CAMPANA
+   3. MÚSICA ÉPICA DE ARENA Y CAMPANA DE BOXEO
    ========================================================= */
 function crearBotonMusicaArena() {
     const btn = document.createElement("button");
@@ -184,6 +333,7 @@ function toggleMusicaArena() {
         btn.innerHTML = "🎵 Música Arena: OFF";
         return;
     }
+
     iniciarAudioCtx();
     musicaActiva = true;
     btn.classList.add("playing");
@@ -215,7 +365,7 @@ function toggleMusicaArena() {
 }
 
 /* =========================================================
-   3. CHISPAS DE FUEGO
+   4. CHISPAS DE FUEGO EN CANVAS
    ========================================================= */
 function iniciarChispasCanvas() {
     const canvas = document.getElementById("sparks-canvas");
@@ -231,14 +381,19 @@ function iniciarChispasCanvas() {
 
     const total = w < 768 ? 25 : 55;
     const chispas = Array.from({ length: total }, () => ({
-        x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + 0.8,
-        vy: -(Math.random() * 1.1 + 0.4), vx: (Math.random() - 0.5) * 0.5, a: Math.random() * 0.7 + 0.2
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.2 + 0.8,
+        vy: -(Math.random() * 1.1 + 0.4),
+        vx: (Math.random() - 0.5) * 0.5,
+        a: Math.random() * 0.7 + 0.2
     }));
 
     function loop() {
         ctx.clearRect(0, 0, w, h);
         chispas.forEach(c => {
-            c.x += c.vx; c.y += c.vy;
+            c.x += c.vx;
+            c.y += c.vy;
             if (c.y < 0) { c.y = h; c.x = Math.random() * w; }
             ctx.beginPath();
             ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
@@ -251,7 +406,7 @@ function iniciarChispasCanvas() {
 }
 
 /* =========================================================
-   4. INICIO: CONTADOR, VITRINA ESTELAR Y LOGOS DE PATROCINADORES
+   5. INICIO: CONTADOR, VITRINA ESTELAR Y PATROCINADORES
    ========================================================= */
 function iniciarContador() {
     const meta = new Date(EVENTO_CONFIG.fechaISO).getTime();
@@ -287,7 +442,7 @@ function renderizarVitrinaEstelar() {
                     <p class="meta-info">Récord: ${estelar.peleador2.ficha.record} • Peso: ${estelar.peleador2.ficha.peso}</p>
                 </div>
             </div>
-            <div style="text-align:center; margin-top:1.2rem;">
+            <div style="text-align:center; margin-top:1.1rem;">
                 <a href="peleas.html" class="btn-primary">VER FICHAS TÉCNICAS Y VOTAR</a>
             </div>
         </article>
@@ -310,7 +465,7 @@ function renderizarPatrocinadores() {
 }
 
 /* =========================================================
-   5. PELEAS, FICHAS RESALTADAS, VOTACIÓN Y LA PREVIA
+   6. PELEAS, VOTOS REALES EN FIREBASE Y FICHAS TÉCNICAS
    ========================================================= */
 function renderizarAvatarHTML(peleador) {
     const ini = peleador.nombre.split(" ").map(p => p[0]).slice(0, 2).join("");
@@ -338,15 +493,37 @@ function renderizarMiniAvatar(peleador) {
     return `<div class="bet-mini-avatar">${ini}</div>`;
 }
 
+async function cargarVotosReales() {
+    try {
+        const res = await fetch(`${FIREBASE_DB_URL}/votos.json`);
+        const dataNube = await res.json();
+        const misVotosLocales = JSON.parse(localStorage.getItem("velada_shali_mis_votos")) || {};
+
+        PELEAS_DATA.forEach(pelea => {
+            const remoto = (dataNube && dataNube[pelea.id]) || { p1: 0, p2: 0 };
+            votosCartelera[pelea.id] = {
+                p1: remoto.p1 || 0,
+                p2: remoto.p2 || 0,
+                miVoto: misVotosLocales[pelea.id] || null
+            };
+        });
+        renderizarPeleasConVotacion();
+    } catch (e) {
+        console.warn("Sincronización pendiente con Firebase:", e);
+    }
+}
+
 function renderizarPeleasConVotacion() {
     const cont = document.getElementById("lista-peleas");
     if (!cont) return;
 
+    const misVotosLocales = JSON.parse(localStorage.getItem("velada_shali_mis_votos")) || {};
+
     cont.innerHTML = PELEAS_DATA.map((pelea, idx) => {
-        const votoData = votosCartelera[pelea.id] || { p1: 1, p2: 1, miVoto: null };
+        const votoData = votosCartelera[pelea.id] || { p1: 0, p2: 0, miVoto: misVotosLocales[pelea.id] || null };
         const total = votoData.p1 + votoData.p2;
-        const pct1 = Math.round((votoData.p1 / total) * 100);
-        const pct2 = 100 - pct1;
+        const pct1 = total === 0 ? 50 : Math.round((votoData.p1 / total) * 100);
+        const pct2 = total === 0 ? 50 : 100 - pct1;
 
         return `
             <article class="fight-card ${pelea.esEstelar ? "estelar-card" : ""}">
@@ -373,15 +550,15 @@ function renderizarPeleasConVotacion() {
                     </div>
                 </div>
 
-                <!-- VOTA POR EL TUYO -->
+                <!-- VOTA POR EL TUYO EN TIEMPO REAL -->
                 <div class="vote-box-fight">
-                    <div class="vote-box-title">🗳️ VOTA POR EL TUYO (${total} VOTOS)</div>
+                    <div class="vote-box-title">🗳️ VOTA POR EL TUYO • ${total} VOTOS EN VIVO</div>
                     <div class="vote-btns-row">
                         <button class="btn-vota-tuyo ${votoData.miVoto === "p1" ? "voted" : ""}" onclick="votarPorPeleador('${pelea.id}', 'p1')">
-                            🔥 ${pelea.peleador1.nombre} (${pct1}%)
+                            🔥 ${pelea.peleador1.nombre} • ${votoData.p1} (${pct1}%)
                         </button>
                         <button class="btn-vota-tuyo ${votoData.miVoto === "p2" ? "voted" : ""}" onclick="votarPorPeleador('${pelea.id}', 'p2')">
-                            ⚡ ${pelea.peleador2.nombre} (${pct2}%)
+                            ⚡ ${pelea.peleador2.nombre} • ${votoData.p2} (${pct2}%)
                         </button>
                     </div>
                     <div class="vote-progress-bar">
@@ -394,47 +571,39 @@ function renderizarPeleasConVotacion() {
     }).join("");
 }
 
-function votarPorPeleador(peleaId, lado) {
-    if (!votosCartelera[peleaId]) {
-        votosCartelera[peleaId] = { p1: 1, p2: 1, miVoto: null };
-    }
-    const registro = votosCartelera[peleaId];
+async function votarPorPeleador(peleaId, lado) {
+    const misVotosLocales = JSON.parse(localStorage.getItem("velada_shali_mis_votos")) || {};
+    const votoAnterior = misVotosLocales[peleaId];
 
-    // Si ya votó por ese lado, no duplica infinito; si cambia de voto, actualiza
-    if (registro.miVoto === lado) return;
-    if (registro.miVoto && registro[registro.miVoto] > 1) {
-        registro[registro.miVoto]--;
-    }
-    registro[lado]++;
-    registro.miVoto = lado;
+    if (votoAnterior === lado) return;
 
-    localStorage.setItem("velada_shali_votos_v2", JSON.stringify(votosCartelera));
+    let actual = { p1: 0, p2: 0 };
+    try {
+        const res = await fetch(`${FIREBASE_DB_URL}/votos/${peleaId}.json`);
+        const data = await res.json();
+        if (data) actual = { p1: data.p1 || 0, p2: data.p2 || 0 };
+    } catch (e) {}
+
+    if (votoAnterior && actual[votoAnterior] > 0) {
+        actual[votoAnterior]--;
+    }
+    actual[lado]++;
+
+    misVotosLocales[peleaId] = lado;
+    localStorage.setItem("velada_shali_mis_votos", JSON.stringify(misVotosLocales));
+
+    votosCartelera[peleaId] = { ...actual, miVoto: lado };
     renderizarPeleasConVotacion();
-}
 
-function renderizarSeccionPrevia() {
-    const cont = document.getElementById("contenedor-previa");
-    if (!cont) return;
-
-    cont.innerHTML = PELEAS_DATA.map(pelea => `
-        <div class="previa-card ${pelea.esEstelar ? "estelar-previa" : ""}">
-            <div class="previa-header">🎙️ ${pelea.orden}</div>
-            <div class="previa-quote-item">
-                ${renderizarMiniAvatar(pelea.peleador1)}
-                <div>
-                    <strong>${pelea.peleador1.nombre}</strong>
-                    <p>“${pelea.peleador1.previaQuote}”</p>
-                </div>
-            </div>
-            <div class="previa-quote-item rival">
-                ${renderizarMiniAvatar(pelea.peleador2)}
-                <div>
-                    <strong>${pelea.peleador2.nombre}</strong>
-                    <p>“${pelea.peleador2.previaQuote}”</p>
-                </div>
-            </div>
-        </div>
-    `).join("");
+    try {
+        await fetch(`${FIREBASE_DB_URL}/votos/${peleaId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(actual)
+        });
+    } catch (e) {
+        console.error("Error al guardar voto en Firebase:", e);
+    }
 }
 
 function abrirFichaTecnica(peleaIdx, numPeleador) {
@@ -452,12 +621,11 @@ function abrirFichaTecnica(peleaIdx, numPeleador) {
     document.getElementById("ficha-contenido").innerHTML = `
         <div style="text-align:center; margin-bottom:0.8rem;">
             ${renderizarAvatarHTML(p)}
-            <h2 style="font-size:2.3rem; line-height:1;">${p.nombre}</h2>
+            <h2 style="font-size:2.2rem; line-height:1;">${p.nombre}</h2>
             <p class="gold-text" style="font-weight:800;">"${p.apodo}" • ${p.sede}</p>
-            <p style="font-style:italic; color:var(--muted); font-size:0.84rem; margin-top:0.35rem;">“${f.frase}”</p>
+            <p style="font-style:italic; color:var(--muted); font-size:0.82rem; margin-top:0.35rem;">“${f.frase}”</p>
         </div>
 
-        <!-- DATOS MÁS IMPORTANTES RESALTADOS -->
         <div class="ficha-highlights">
             <div class="highlight-pill"><small>RÉCORD</small><strong>${f.record.split(" ")[0]}</strong></div>
             <div class="highlight-pill"><small>PESO</small><strong>${f.peso}</strong></div>
@@ -475,8 +643,8 @@ function abrirFichaTecnica(peleaIdx, numPeleador) {
             <div style="grid-column: span 2;"><strong>Perfil Técnico:</strong> ${f.especialidad}</div>
         </div>
 
-        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:1rem;">${f.biografia}</p>
-        <h4 style="color:var(--gold); margin-bottom:0.6rem; font-size:0.9rem;">ATRIBUTOS DE COMBATE</h4>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">${f.biografia}</p>
+        <h4 style="color:var(--gold); margin-bottom:0.55rem; font-size:0.88rem;">ATRIBUTOS DE COMBATE</h4>
         ${statsHTML}
     `;
     document.getElementById("modal-ficha").classList.remove("hidden");
@@ -522,7 +690,66 @@ function renderizarStatsComparador(idx) {
 }
 
 /* =========================================================
-   6. APUESTAS CON QR PARA CAJA
+   7. PÁGINA LA PREVIA (FACE-OFF & DECLARACIONES)
+   ========================================================= */
+function renderizarPaginaPrevia() {
+    const estelarBox = document.getElementById("previa-estelar-destacada");
+    const gridCont = document.getElementById("contenedor-previa");
+    const estelarIdx = PELEAS_DATA.findIndex(p => p.esEstelar);
+    const estelar = estelarIdx !== -1 ? PELEAS_DATA[estelarIdx] : PELEAS_DATA[0];
+
+    if (estelarBox) {
+        estelarBox.innerHTML = `
+            <article class="fight-card estelar-card" style="max-width:880px; margin:0 auto;">
+                <div class="estelar-ribbon">👑 CAREO ESTELAR DE LA NOCHE • TENSIÓN AL MÁXIMO</div>
+                <div class="fighters-grid">
+                    <div class="fighter-box">
+                        ${renderizarAvatarHTML(estelar.peleador1)}
+                        <h3>${estelar.peleador1.nombre}</h3>
+                        <p class="apodo">"${estelar.peleador1.apodo}"</p>
+                        <p style="font-style:italic; color:#e2e8f0; font-size:0.82rem; margin:0.6rem 0;">“${estelar.peleador1.previaQuote}”</p>
+                        <button class="btn-ficha" onclick="abrirFichaTecnica(${estelarIdx === -1 ? 0 : estelarIdx}, 1)">📋 VER FICHA</button>
+                    </div>
+                    <div class="vs-emblem">VS</div>
+                    <div class="fighter-box">
+                        ${renderizarAvatarHTML(estelar.peleador2)}
+                        <h3>${estelar.peleador2.nombre}</h3>
+                        <p class="apodo">"${estelar.peleador2.apodo}"</p>
+                        <p style="font-style:italic; color:#e2e8f0; font-size:0.82rem; margin:0.6rem 0;">“${estelar.peleador2.previaQuote}”</p>
+                        <button class="btn-ficha" onclick="abrirFichaTecnica(${estelarIdx === -1 ? 0 : estelarIdx}, 2)">📋 VER FICHA</button>
+                    </div>
+                </div>
+            </article>
+        `;
+    }
+
+    if (gridCont) {
+        gridCont.innerHTML = PELEAS_DATA.map((pelea, idx) => `
+            <div class="previa-card ${pelea.esEstelar ? "estelar-previa" : ""}">
+                <div class="previa-header">🎙️ ${pelea.orden}</div>
+                <div class="previa-quote-item">
+                    ${renderizarMiniAvatar(pelea.peleador1)}
+                    <div style="flex:1;">
+                        <strong>${pelea.peleador1.nombre}</strong>
+                        <p>“${pelea.peleador1.previaQuote}”</p>
+                        <button class="btn-ficha" style="margin-top:0.45rem; padding:0.28rem 0.65rem; font-size:0.68rem;" onclick="abrirFichaTecnica(${idx}, 1)">Ver Ficha</button>
+                    </div>
+                </div>
+                <div class="previa-quote-item rival">
+                    ${renderizarMiniAvatar(pelea.peleador2)}
+                    <div style="flex:1;">
+                        <strong>${pelea.peleador2.nombre}</strong>
+                        <p>“${pelea.peleador2.previaQuote}”</p>
+                        <button class="btn-ficha" style="margin-top:0.45rem; padding:0.28rem 0.65rem; font-size:0.68rem;" onclick="abrirFichaTecnica(${idx}, 2)">Ver Ficha</button>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+    }
+}
+
+/* =========================================================
+   8. APUESTAS CON QR PARA CAJA
    ========================================================= */
 function renderizarTerminalApuestas() {
     const cont = document.getElementById("apuestas-enfrentamientos");
@@ -622,7 +849,7 @@ function generarCodigoApuestaQR() {
 }
 
 /* =========================================================
-   7. TELETICKET & UBICACIÓN
+   9. TELETICKET & UBICACIÓN
    ========================================================= */
 function abrirModalEntrada(tipo, precio) {
     entradaActual = { tipo, precio };
