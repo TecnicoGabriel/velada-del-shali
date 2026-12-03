@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peleas y Fichas Técnicas | LA VELADA DEL SHALI</title>
+    <title>Peleas, Votación y La Previa | LA VELADA DEL SHALI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
@@ -23,47 +23,58 @@
             <span></span><span></span><span></span>
         </button>
         <nav class="nav-links" id="nav-links">
-            <a href="index.html">Inicio</a>
-            <a href="peleas.html" class="active">Peleas</a>
-            <a href="ubicacion.html">Ubicación</a>
-            <a href="apuestas.html">Apuestas</a>
-            <a href="teleticket.html" class="btn-teleticket-nav">🎟️ Teleticket</a>
-        </nav>
+    <a href="index.html">Inicio</a>
+    <a href="peleas.html">Peleas</a>
+    <a href="previa.html">La Previa</a>
+    <a href="ubicacion.html">Ubicación</a>
+    <a href="apuestas.html">Apuestas</a>
+    <a href="teleticket.html" class="btn-teleticket-nav">🎟️ Teleticket</a>
+</nav>
     </header>
 
     <main class="container">
         <div class="page-header">
-            <span class="kicker">CARTELERA OFICIAL • 6 COMBATES PACTADOS</span>
-            <h1 class="section-title">PELEAS Y <span>FICHAS TÉCNICAS</span></h1>
-            <p class="section-sub">Conoce a los técnicos que suben al ring. Toca <strong>"Ver Ficha Técnica"</strong> en cada peleador para ver su récord, guardia y estadísticas.</p>
+            <span class="kicker">CARTELERA OFICIAL • FUNCIÓN ESTELAR & PRELIMINARES</span>
+            <h1 class="section-title">PELEAS Y <span>VOTACIÓN EN VIVO</span></h1>
+            <p class="section-sub">Revisa la <strong>Ficha Técnica</strong> de cada peleador, vota por el tuyo en cada combate y lee lo que dijeron en <strong>La Previa</strong>.</p>
         </div>
 
-        <!-- LISTA DE 6 PELEAS CON FOTOS -->
+        <!-- CARTELERA CON FUNCIÓN ESTELAR DESTACADA + VOTA POR EL TUYO -->
         <div id="lista-peleas" class="fights-grid"></div>
+
+        <!-- NUEVO APARTADO: LA PREVIA (DECLARACIONES ANTES DEL COMBATE) -->
+        <section id="la-previa" class="previa-section">
+            <div class="section-header-center">
+                <span class="kicker">CALENTANDO EL RING • CARA A CARA</span>
+                <h2 class="section-title">LA <span>PREVIA</span></h2>
+                <p class="section-sub">Lo que dijeron los peleadores frente a los micrófonos de <strong>Radio RPP</strong> antes de subir al cuadrilátero.</p>
+            </div>
+            <div id="contenedor-previa" class="previa-grid"></div>
+        </section>
 
         <!-- COMPARADOR CARA A CARA -->
         <section class="h2h-wrapper">
             <div class="section-header-center">
-                <span class="kicker">ANÁLISIS TÉCNICO</span>
+                <span class="kicker">ANÁLISIS DE ATRIBUTOS</span>
                 <h2 class="section-title">CARA A <span>CARA</span></h2>
             </div>
             <select id="selector-pelea" class="fight-select"></select>
             <div id="contenedor-stats" class="stats-board"></div>
         </section>
 
-        <!-- REGLAMENTO OFICIAL DEL RING -->
+        <!-- REGLAMENTO OFICIAL -->
         <section class="rules-box">
             <h3>⚖️ REGLAMENTO OFICIAL DE LA VELADA</h3>
             <div class="rules-grid">
                 <div><strong>1. Rounds:</strong> 3 asaltos de 2 minutos con 1 minuto de descanso.</div>
-                <div><strong>2. Protección:</strong> Careta oficial, bucal y guantes de 14 oz / 16 oz cortesía de <strong>Fritz Sport</strong>.</div>
+                <div><strong>2. Protección:</strong> Careta oficial, bucal y guantes cortesía de <strong>Fritz Sport</strong>.</div>
                 <div><strong>3. Fallo:</strong> Decisión de jueces técnicos, KO técnico o abandono de esquina.</div>
                 <div><strong>4. Fair Play:</strong> Prohibido golpes bajos o traer cables de red al cuadrilátero.</div>
             </div>
         </section>
     </main>
 
-    <!-- MODAL FICHA TÉCNICA CON FOTO GRANDE -->
+    <!-- MODAL FICHA TÉCNICA CON DATOS RESALTADOS -->
     <div id="modal-ficha" class="modal hidden">
         <div class="modal-content ficha-modal">
             <span class="close-btn" onclick="cerrarFichaTecnica()">&times;</span>

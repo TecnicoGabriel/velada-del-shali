@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Previa & Face-Off | LA VELADA DEL SHALI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="previa">
+
+    <div class="arena-bg-effects">
+        <div class="spotlight spot-left"></div>
+        <div class="spotlight spot-right"></div>
+        <div class="cyber-grid"></div>
+    </div>
+    <canvas id="sparks-canvas"></canvas>
+
+    <!-- NAVBAR CON EL NUEVO ENLACE "LA PREVIA" -->
+    <header class="navbar">
+        <a href="index.html" class="logo">VELADA DEL <span>SHALI</span></a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menú">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="nav-links" id="nav-links">
+            <a href="index.html">Inicio</a>
+            <a href="peleas.html">Peleas</a>
+            <a href="previa.html" class="active">La Previa</a>
+            <a href="ubicacion.html">Ubicación</a>
+            <a href="apuestas.html">Apuestas</a>
+            <a href="teleticket.html" class="btn-teleticket-nav">🎟️ Teleticket</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <span class="kicker">CARA A CARA • CALENTANDO EL CUADRILÁTERO</span>
+            <h1 class="section-title">LA <span>PREVIA</span> OFICIAL</h1>
+            <p class="section-sub">Declaraciones explosivas, careos frente a frente y todo lo que dijeron los técnicos antes de subir al ring.</p>
+        </div>
+
+        <!-- DESTACADO DE LA FUNCIÓN ESTELAR EN LA PREVIA -->
+        <section id="previa-estelar-destacada" class="home-section"></section>
+
+        <!-- DECLARACIONES DE TODOS LOS COMBATES -->
+        <section class="home-section">
+            <div class="section-header-center">
+                <span class="kicker">MICRÓFONO ABIERTO • COBERTURA RADIO RPP</span>
+                <h2 class="section-title">DECLARACIONES <span>POR COMBATE</span></h2>
+            </div>
+            <div id="contenedor-previa" class="previa-grid"></div>
+        </section>
+
+        <!-- ESPACIO PARA VIDEOS / REELS DE CAREOS (EDITABLE) -->
+        <section class="rules-box" style="text-align:center;">
+            <h3>🎬 ZONA DE CAREOS Y PESAJE (PRÓXIMAMENTE)</h3>
+            <p style="color:var(--muted); font-size:0.9rem; max-width:650px; margin:0.6rem auto 1.2rem;">
+                Aquí se publicarán los videos cortos del pesaje oficial, los careos en vivo y las entrevistas de vestuario antes del campanazo inicial.
+            </p>
+            <div style="display:flex; justify-content:center; gap:0.8rem; flex-wrap:wrap;">
+                <a href="peleas.html" class="btn-primary">IR A VOTAR POR TU FAVORITO</a>
+                <a href="apuestas.html" class="btn-secondary">ARMAR APUESTA QR</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL FICHA TÉCNICA (Para abrir la ficha directo desde La Previa) -->
+    <div id="modal-ficha" class="modal hidden">
+        <div class="modal-content ficha-modal">
+            <span class="close-btn" onclick="cerrarFichaTecnica()">&times;</span>
+            <div id="ficha-contenido"></div>
+        </div>
+    </div>
+
+    <div class="footer-sponsors-strip">
+        <span>AUSPICIAN:</span>
+        <strong>ALFIL</strong> • <strong>SONDA</strong> • <strong>CANVIA</strong> • <strong>FRITZ SPORT</strong> • <strong>YOLU ORIGINAL</strong> • <strong>BANCO PICHINCHA</strong> • <strong>RADIO RPP</strong>
+    </div>
+
+    <footer class="footer">
+        <p><strong>LA VELADA DEL SHALI</strong> © 2027 • La Previa Oficial</p>
+    </footer>
+
+    <script src="js/peleadores.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

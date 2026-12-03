@@ -10,19 +10,19 @@
 </head>
 <body data-page="inicio">
 
-    <!-- ANIMACIÓN DE ENTRADA (PC Y CELULAR) -->
+    <!-- ANIMACIÓN DE ENTRADA (SOLO PRIMERA VISITA) -->
     <div id="intro-overlay" class="intro-overlay">
         <div class="intro-flash"></div>
         <div class="intro-content">
             <p class="intro-tag">ALFIL • SONDA • CANVIA • FRITZ SPORT PRESENTAN</p>
             <h1 class="intro-title">LA VELADA DEL <span>SHALI</span></h1>
-            <div class="intro-vs-line">6 PELEAS PACTADAS • UN SOLO RING • LIMA 2027</div>
+            <div class="intro-vs-line">FUNCIÓN ESTELAR • 6 PELEAS PACTADAS • LIMA 2027</div>
             <div class="intro-loader-bar"><div id="intro-progress" class="intro-progress"></div></div>
             <button class="btn-skip" onclick="cerrarIntro()">ENTRAR A LA ARENA ⚡</button>
         </div>
     </div>
 
-    <!-- FONDOS ANIMADOS DE ARENA PPV -->
+    <!-- FONDOS ANIMADOS -->
     <div class="arena-bg-effects">
         <div class="spotlight spot-left"></div>
         <div class="spotlight spot-right"></div>
@@ -37,22 +37,23 @@
             <span></span><span></span><span></span>
         </button>
         <nav class="nav-links" id="nav-links">
-            <a href="index.html" class="active">Inicio</a>
-            <a href="peleas.html">Peleas</a>
-            <a href="ubicacion.html">Ubicación</a>
-            <a href="apuestas.html">Apuestas</a>
-            <a href="teleticket.html" class="btn-teleticket-nav">🎟️ Teleticket</a>
-        </nav>
+    <a href="index.html">Inicio</a>
+    <a href="peleas.html">Peleas</a>
+    <a href="previa.html">La Previa</a>
+    <a href="ubicacion.html">Ubicación</a>
+    <a href="apuestas.html">Apuestas</a>
+    <a href="teleticket.html" class="btn-teleticket-nav">🎟️ Teleticket</a>
+</nav>
     </header>
 
     <!-- HERO PRINCIPAL -->
     <section class="hero">
         <div class="hero-content">
-            <div class="badge-live"><span class="dot"></span> 15 DE ENERO • TRANSMISIÓN EN VIVO</div>
+            <div class="badge-live"><span class="dot"></span> 15 DE ENERO • EN VIVO</div>
             <h1 class="glitch-title">LA VELADA DEL <span>SHALI</span></h1>
             <p class="hero-desc">
-                La noche donde los técnicos dejan los servidores, cables y tickets de soporte para resolverlo todo en el cuadrilátero. 
-                ¡6 combates oficiales, apuestas con QR en caja y entradas populares!
+                Los técnicos dejan los servidores, cables y tickets para subir al cuadrilátero. 
+                ¡6 combates oficiales, La Previa con declaraciones, votaciones en vivo y apuestas QR en caja!
             </p>
 
             <div class="countdown">
@@ -63,7 +64,7 @@
             </div>
 
             <div class="hero-actions">
-                <a href="peleas.html" class="btn-primary">VER LAS 6 PELEAS Y FICHAS</a>
+                <a href="peleas.html" class="btn-primary">VER PELEAS Y VOTAR</a>
                 <a href="apuestas.html" class="btn-secondary">ARMAR APUESTA QR</a>
                 <a href="teleticket.html" class="btn-cyan">ENTRADAS S/ 5 Y S/ 10</a>
             </div>
@@ -73,44 +74,53 @@
     <!-- CINTA DE COMBATES -->
     <div class="marquee-banner">
         <div class="marquee-track">
-            <span>🔥 SHALI INDEPENDENCIA VS SHALI CAYLLOMA</span>
+            <span>👑 FUNCIÓN ESTELAR: SHALI INDEPENDENCIA VS SHALI CAYLLOMA</span>
             <span>⚡ SHALI CAMANÁ VS SHALI SAN ISIDRO</span>
             <span>💥 EX SHALI RÍMAC VS SHALI VILLA EL SALVADOR</span>
             <span>🥊 SHALI HUAROCHIRÍ VS DIEGO MONITOR</span>
             <span>🔥 SHALI MIRAFLORES VS SHALI LOS OLIVOS</span>
             <span>⚡ SHALI CALLAO VS SHALI ATE</span>
-            <span>🔥 SHALI INDEPENDENCIA VS SHALI CAYLLOMA</span>
+            <span>👑 FUNCIÓN ESTELAR: SHALI INDEPENDENCIA VS SHALI CAYLLOMA</span>
             <span>⚡ SHALI CAMANÁ VS SHALI SAN ISIDRO</span>
         </div>
     </div>
 
     <main class="container">
 
+        <!-- VITRINA FUNCIÓN ESTELAR EN INICIO -->
+        <section class="home-section">
+            <div class="section-header-center">
+                <span class="kicker">COMBATE POR EL CINTURÓN DORADO</span>
+                <h2 class="section-title">FUNCIÓN <span>ESTELAR</span></h2>
+            </div>
+            <div id="vitrina-estelar"></div>
+        </section>
+
         <!-- ACCESOS RÁPIDOS -->
         <section class="home-section">
             <div class="quick-cards-grid">
                 <a href="peleas.html" class="quick-card">
                     <span class="qc-icon">🥊</span>
-                    <h3>6 PELEAS OFICIALES</h3>
-                    <p>Fotos de todos los peleadores, fichas técnicas completas y comparador de estadísticas.</p>
-                    <span class="qc-link">Explorar Cartelera →</span>
+                    <h3>6 PELEAS + LA PREVIA</h3>
+                    <p>Fichas técnicas resaltadas, declaraciones previas de los peleadores y votación del público.</p>
+                    <span class="qc-link">Entrar a Peleas →</span>
                 </a>
                 <a href="apuestas.html" class="quick-card">
                     <span class="qc-icon">📲</span>
                     <h3>APUESTAS QR EN CAJA</h3>
-                    <p>Elige ganadores, pon tu monto, genera tu código QR y págalo directo en ventanilla.</p>
+                    <p>Elige ganadores, ingresa tu monto, genera tu QR y págalo directo en ventanilla.</p>
                     <span class="qc-link">Crear Ticket QR →</span>
                 </a>
                 <a href="teleticket.html" class="quick-card">
                     <span class="qc-icon">🎟️</span>
                     <h3>TELETICKET SHALI</h3>
-                    <p>Entrada General S/ 10.00 y tarifa Familiares / Conocidos a S/ 5.00.</p>
+                    <p>Entrada General S/ 10.00 y tarifa especial Familiares / Conocidos a S/ 5.00.</p>
                     <span class="qc-link">Sacar Entrada →</span>
                 </a>
                 <a href="ubicacion.html" class="quick-card">
                     <span class="qc-icon">📍</span>
                     <h3>UBICACIÓN Y HORARIOS</h3>
-                    <p>Dirección exacta, apertura de caja de apuestas y rutas en Google Maps / Waze.</p>
+                    <p>Mapa interactivo, ruta Google Maps / Waze y hora de apertura de puertas.</p>
                     <span class="qc-link">Cómo llegar →</span>
                 </a>
             </div>
@@ -135,19 +145,19 @@
                 </div>
                 <div class="timeline-item">
                     <span class="time-pill">08:00 PM</span>
-                    <h4>COMBATES PRELIMINARES (PELEAS 1 A 4)</h4>
+                    <h4>COMBATES PRELIMINARES</h4>
                     <p>Arranca la acción con Callao vs Ate y el duelo de Huarochirí vs Diego Monitor.</p>
                 </div>
                 <div class="timeline-item highlight">
                     <span class="time-pill">10:00 PM</span>
-                    <h4>ESTELAR: INDEPENDENCIA VS CAYLLOMA</h4>
-                    <p>El combate de la noche por el Cinturón Dorado del Gremio Shali.</p>
+                    <h4>👑 FUNCIÓN ESTELAR</h4>
+                    <p>Shali Independencia vs Shali Caylloma por el Cinturón Dorado Shali.</p>
                 </div>
             </div>
         </section>
 
-        <!-- SECCIÓN DE PATROCINADORES OFICIALES -->
-        <section class="home-section sponsors-section">
+        <!-- PATROCINADORES CON LOGOS DE MARCA -->
+        <section class="home-section">
             <div class="section-header-center">
                 <span class="kicker">RESPALDAN ESTE GRAN EVENTO</span>
                 <h2 class="section-title">PATROCINADORES <span>OFICIALES</span></h2>
@@ -157,7 +167,6 @@
 
     </main>
 
-    <!-- BARRA DE PATROCINADORES EN FOOTER -->
     <div class="footer-sponsors-strip">
         <span>AUSPICIAN:</span>
         <strong>ALFIL</strong> • <strong>SONDA</strong> • <strong>CANVIA</strong> • <strong>FRITZ SPORT</strong> • <strong>YOLU ORIGINAL</strong> • <strong>BANCO PICHINCHA</strong> • <strong>RADIO RPP</strong> • <strong>FIBERPRO</strong>
