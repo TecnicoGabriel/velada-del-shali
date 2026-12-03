@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teleticket Oficial | LA VELADA DEL SHALI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body data-page="teleticket">
+
+    <canvas id="sparks-canvas"></canvas>
+
+    <header class="navbar">
+        <a href="index.html" class="logo">VELADA DEL <span>SHALI</span></a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menú">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="nav-links" id="nav-links">
+            <a href="index.html">Inicio</a>
+            <a href="peleas.html">Peleas</a>
+            <a href="ubicacion.html">Ubicación</a>
+            <a href="apuestas.html">Apuestas</a>
+            <a href="teleticket.html" class="btn-teleticket-nav active">🎟️ Teleticket</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <span class="kicker">VENTA OFICIAL DE ENTRADAS</span>
+            <h1 class="section-title">SHALI <span>TELETICKET</span></h1>
+            <p class="section-sub">Elige tu tarifa de ingreso, genera tu pase con código QR y preséntalo en puerta.</p>
+        </div>
+
+        <div class="tickets-grid two-cols">
+            <!-- TARIFA FAMILIARES O CONOCIDOS: S/ 5.00 -->
+            <div class="ticket-card featured">
+                <div class="ticket-ribbon gold">TARIFA ESPECIAL • CONOCIDOS Y FAMILIARES</div>
+                <h3>FAMILIARES / CONOCIDOS</h3>
+                <div class="ticket-price">S/ 5 <span>.00</span></div>
+                <ul>
+                    <li>✔ Tarifa preferencial para familiares y amigos de los Shalis</li>
+                    <li>✔ Acceso completo a las 4 peleas pactadas</li>
+                    <li>✔ Requiere indicar de qué técnico/sede eres invitado</li>
+                </ul>
+                <button class="btn-ticket gold-btn" onclick="abrirModalEntrada('FAMILIARES / CONOCIDOS', 5)">SACAR ENTRADA S/ 5.00</button>
+            </div>
+
+            <!-- TARIFA ENTRADA GENERAL: S/ 10.00 -->
+            <div class="ticket-card">
+                <div class="ticket-ribbon">PÚBLICO GENERAL</div>
+                <h3>ENTRADA GENERAL</h3>
+                <div class="ticket-price">S/ 10 <span>.00</span></div>
+                <ul>
+                    <li>✔ Ingreso general para todo el público</li>
+                    <li>✔ Acceso completo a las 4 peleas pactadas</li>
+                    <li>✔ Derecho a participar en la zona de apuestas en caja</li>
+                </ul>
+                <button class="btn-ticket" onclick="abrirModalEntrada('ENTRADA GENERAL', 10)">SACAR ENTRADA S/ 10.00</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL DE EMISIÓN DE ENTRADA CON QR -->
+    <div id="modal-entrada" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" onclick="cerrarModalEntrada()">&times;</span>
+            <div class="teleticket-brand">TELETICKET <span>SHALI</span></div>
+            <h3 id="entrada-tipo-titulo">ENTRADA GENERAL</h3>
+            <p id="entrada-precio-texto" class="gold-text" style="font-weight:800; font-size:1.2rem;">S/ 10.00</p>
+
+            <input type="text" id="entrada-nombre" placeholder="Tu Nombre Completo" maxlength="35">
+            <input type="text" id="entrada-referencia" placeholder="¿Conocido/Familiar de quién? (Opcional)" maxlength="35">
+            <input type="number" id="entrada-cantidad" value="1" min="1" max="10" placeholder="Cantidad de entradas">
+
+            <button class="btn-primary full-width" onclick="generarTicketEntradaQR()">GENERAR ENTRADA QR</button>
+
+            <div id="entrada-resultado-box" class="e-ticket hidden">
+                <div style="display:flex; justify-content:space-between; font-weight:900; border-bottom:1px dashed #666; padding-bottom:6px; margin-bottom:8px;">
+                    <span>PASE OFICIAL DE INGRESO</span>
+                    <span id="etk-total">S/ 10.00</span>
+                </div>
+                <div id="qrcode-entrada" class="qr-canvas-holder"></div>
+                <div id="etk-datos"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p><strong>LA VELADA DEL SHALI</strong> © 2027 • Teleticket Oficial</p>
+    </footer>
+
+    <script src="js/peleadores.js"></script>
+    <script src="js/app.js"></script>
+</body>
+<!-- Agregar justo después de <body ...> -->
+<div class="arena-bg-effects">
+    <div class="spotlight spot-left"></div>
+    <div class="spotlight spot-right"></div>
+    <div class="cyber-grid"></div>
+</div>
+<canvas id="sparks-canvas"></canvas>
+
+<!-- Agregar justo antes de <footer class="footer"> -->
+<div class="footer-sponsors-strip">
+    <span>AUSPICIAN:</span>
+    <strong>ALFIL</strong> • <strong>SONDA</strong> • <strong>CANVIA</strong> • <strong>FRITZ SPORT</strong> • <strong>YOLU ORIGINAL</strong> • <strong>BANCO PICHINCHA</strong> • <strong>RADIO RPP</strong>
+</div>
+</html>

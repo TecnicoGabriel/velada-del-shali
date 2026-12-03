@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | LA VELADA DEL SHALI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="inicio">
+
+    <!-- ANIMACIÓN DE ENTRADA (PC Y CELULAR) -->
+    <div id="intro-overlay" class="intro-overlay">
+        <div class="intro-flash"></div>
+        <div class="intro-content">
+            <p class="intro-tag">ALFIL • SONDA • CANVIA • FRITZ SPORT PRESENTAN</p>
+            <h1 class="intro-title">LA VELADA DEL <span>SHALI</span></h1>
+            <div class="intro-vs-line">6 PELEAS PACTADAS • UN SOLO RING • LIMA 2027</div>
+            <div class="intro-loader-bar"><div id="intro-progress" class="intro-progress"></div></div>
+            <button class="btn-skip" onclick="cerrarIntro()">ENTRAR A LA ARENA ⚡</button>
+        </div>
+    </div>
+
+    <!-- FONDOS ANIMADOS DE ARENA PPV -->
+    <div class="arena-bg-effects">
+        <div class="spotlight spot-left"></div>
+        <div class="spotlight spot-right"></div>
+        <div class="cyber-grid"></div>
+    </div>
+    <canvas id="sparks-canvas"></canvas>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <a href="index.html" class="logo">VELADA DEL <span>SHALI</span></a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menú">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="nav-links" id="nav-links">
+            <a href="index.html" class="active">Inicio</a>
+            <a href="peleas.html">Peleas</a>
+            <a href="ubicacion.html">Ubicación</a>
+            <a href="apuestas.html">Apuestas</a>
+            <a href="teleticket.html" class="btn-teleticket-nav">🎟️ Teleticket</a>
+        </nav>
+    </header>
+
+    <!-- HERO PRINCIPAL -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="badge-live"><span class="dot"></span> 15 DE ENERO • TRANSMISIÓN EN VIVO</div>
+            <h1 class="glitch-title">LA VELADA DEL <span>SHALI</span></h1>
+            <p class="hero-desc">
+                La noche donde los técnicos dejan los servidores, cables y tickets de soporte para resolverlo todo en el cuadrilátero. 
+                ¡6 combates oficiales, apuestas con QR en caja y entradas populares!
+            </p>
+
+            <div class="countdown">
+                <div class="time-box"><span id="dias">00</span><small>DÍAS</small></div>
+                <div class="time-box"><span id="horas">00</span><small>HORAS</small></div>
+                <div class="time-box"><span id="minutos">00</span><small>MIN</small></div>
+                <div class="time-box"><span id="segundos">00</span><small>SEG</small></div>
+            </div>
+
+            <div class="hero-actions">
+                <a href="peleas.html" class="btn-primary">VER LAS 6 PELEAS Y FICHAS</a>
+                <a href="apuestas.html" class="btn-secondary">ARMAR APUESTA QR</a>
+                <a href="teleticket.html" class="btn-cyan">ENTRADAS S/ 5 Y S/ 10</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CINTA DE COMBATES -->
+    <div class="marquee-banner">
+        <div class="marquee-track">
+            <span>🔥 SHALI INDEPENDENCIA VS SHALI CAYLLOMA</span>
+            <span>⚡ SHALI CAMANÁ VS SHALI SAN ISIDRO</span>
+            <span>💥 EX SHALI RÍMAC VS SHALI VILLA EL SALVADOR</span>
+            <span>🥊 SHALI HUAROCHIRÍ VS DIEGO MONITOR</span>
+            <span>🔥 SHALI MIRAFLORES VS SHALI LOS OLIVOS</span>
+            <span>⚡ SHALI CALLAO VS SHALI ATE</span>
+            <span>🔥 SHALI INDEPENDENCIA VS SHALI CAYLLOMA</span>
+            <span>⚡ SHALI CAMANÁ VS SHALI SAN ISIDRO</span>
+        </div>
+    </div>
+
+    <main class="container">
+
+        <!-- ACCESOS RÁPIDOS -->
+        <section class="home-section">
+            <div class="quick-cards-grid">
+                <a href="peleas.html" class="quick-card">
+                    <span class="qc-icon">🥊</span>
+                    <h3>6 PELEAS OFICIALES</h3>
+                    <p>Fotos de todos los peleadores, fichas técnicas completas y comparador de estadísticas.</p>
+                    <span class="qc-link">Explorar Cartelera →</span>
+                </a>
+                <a href="apuestas.html" class="quick-card">
+                    <span class="qc-icon">📲</span>
+                    <h3>APUESTAS QR EN CAJA</h3>
+                    <p>Elige ganadores, pon tu monto, genera tu código QR y págalo directo en ventanilla.</p>
+                    <span class="qc-link">Crear Ticket QR →</span>
+                </a>
+                <a href="teleticket.html" class="quick-card">
+                    <span class="qc-icon">🎟️</span>
+                    <h3>TELETICKET SHALI</h3>
+                    <p>Entrada General S/ 10.00 y tarifa Familiares / Conocidos a S/ 5.00.</p>
+                    <span class="qc-link">Sacar Entrada →</span>
+                </a>
+                <a href="ubicacion.html" class="quick-card">
+                    <span class="qc-icon">📍</span>
+                    <h3>UBICACIÓN Y HORARIOS</h3>
+                    <p>Dirección exacta, apertura de caja de apuestas y rutas en Google Maps / Waze.</p>
+                    <span class="qc-link">Cómo llegar →</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- CRONOGRAMA DE LA NOCHE -->
+        <section class="home-section">
+            <div class="section-header-center">
+                <span class="kicker">MINUTO A MINUTO</span>
+                <h2 class="section-title">CRONOGRAMA <span>OFICIAL</span></h2>
+            </div>
+            <div class="timeline-grid">
+                <div class="timeline-item">
+                    <span class="time-pill">07:00 PM</span>
+                    <h4>APERTURA DE PUERTAS & CAJA</h4>
+                    <p>Validación de entradas QR Teleticket y apertura de ventanilla para apuestas.</p>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-pill">07:45 PM</span>
+                    <h4>PESAJE Y PRESENTACIÓN</h4>
+                    <p>Desfile de sedes técnicas auspiciado por Fritz Sport y Yolu Original.</p>
+                </div>
+                <div class="timeline-item">
+                    <span class="time-pill">08:00 PM</span>
+                    <h4>COMBATES PRELIMINARES (PELEAS 1 A 4)</h4>
+                    <p>Arranca la acción con Callao vs Ate y el duelo de Huarochirí vs Diego Monitor.</p>
+                </div>
+                <div class="timeline-item highlight">
+                    <span class="time-pill">10:00 PM</span>
+                    <h4>ESTELAR: INDEPENDENCIA VS CAYLLOMA</h4>
+                    <p>El combate de la noche por el Cinturón Dorado del Gremio Shali.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DE PATROCINADORES OFICIALES -->
+        <section class="home-section sponsors-section">
+            <div class="section-header-center">
+                <span class="kicker">RESPALDAN ESTE GRAN EVENTO</span>
+                <h2 class="section-title">PATROCINADORES <span>OFICIALES</span></h2>
+            </div>
+            <div id="sponsors-grid" class="sponsors-grid"></div>
+        </section>
+
+    </main>
+
+    <!-- BARRA DE PATROCINADORES EN FOOTER -->
+    <div class="footer-sponsors-strip">
+        <span>AUSPICIAN:</span>
+        <strong>ALFIL</strong> • <strong>SONDA</strong> • <strong>CANVIA</strong> • <strong>FRITZ SPORT</strong> • <strong>YOLU ORIGINAL</strong> • <strong>BANCO PICHINCHA</strong> • <strong>RADIO RPP</strong> • <strong>FIBERPRO</strong>
+    </div>
+
+    <footer class="footer">
+        <p><strong>LA VELADA DEL SHALI</strong> © 2027 • Evento Oficial de Técnicos</p>
+    </footer>
+
+    <script src="js/peleadores.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
